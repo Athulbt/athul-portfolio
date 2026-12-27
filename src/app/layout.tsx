@@ -5,9 +5,8 @@ import "./globals.css";
 const grotesk = Inter({ variable: "--font-grotesk", subsets: ["latin"] });
 const code = JetBrains_Mono({ variable: "--font-code", subsets: ["latin"] });
 
-const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000";
+// Fixed on purpose: Vercel's own variable can point at a domain that isn't set up yet.
+const siteUrl = "https://athul-babu-teeyancheri-portfolio.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
