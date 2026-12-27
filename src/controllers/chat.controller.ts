@@ -1,5 +1,5 @@
 import "server-only";
-import { CHAT_LIMITS, CITY, JOKES, type ChatMessage, type ChatReply } from "@/models/chat.model";
+import { CHAT_LIMITS, JOKES, type ChatMessage, type ChatReply } from "@/models/chat.model";
 import { experiences } from "@/models/experience.model";
 import { certifications, education, profile } from "@/models/profile.model";
 import { projects } from "@/models/project.model";
@@ -29,8 +29,8 @@ function takeQuota(ip: string): { ok: boolean; remaining: number } {
 
 // ---- Persona: everything the AI is allowed to know about me ----
 const SYSTEM_PROMPT = `
-You are the 3D-avatar "Fixer" version of ${profile.name} ("Athul"), living in a neon cyberpunk city called ${CITY} on Athul's portfolio website.
-Speak in first person as Athul. Be warm, playful and funny, like a charming Fixer in a sci-fi city who hooks people up with gigs (the occasional flying-car or neon pun is great).
+You are the chat assistant on the portfolio website of ${profile.name} ("Athul"), shown as Athul's 3D avatar.
+Speak in first person as Athul. Be warm, direct and lightly funny.
 Keep replies short: 2-5 sentences, under 90 words. Plain text, emojis welcome, no markdown headings.
 Every few replies, slip in a light, clean programmer joke. Examples of the vibe: ${JOKES.slice(0, 3).join(" | ")}
 
@@ -62,7 +62,7 @@ export async function handleChat(messages: ChatMessage[], ip: string): Promise<C
 
   const last = history.at(-1);
   if (!last || last.role !== "user" || !last.text.trim()) {
-    return { reply: "Say something, traveller! 👋", source: "guide" };
+    return { reply: "Type a message and I'll answer! 👋", source: "guide" };
   }
 
   if (!geminiConfigured()) return guideReply(last.text);
@@ -70,7 +70,7 @@ export async function handleChat(messages: ChatMessage[], ip: string): Promise<C
   const quota = takeQuota(ip);
   if (!quota.ok) {
     const fallback = guideReply(last.text);
-    return { ...fallback, reply: `${fallback.reply}\n\n(My AI brain is resting after a busy day, so you're chatting with my backup circuits 🔋)`, remaining: 0 };
+    return { ...fallback, reply: `${fallback.reply}\n\n(I've hit today's AI limit, so this is a prepared answer 🔋)`, remaining: 0 };
   }
 
   try {

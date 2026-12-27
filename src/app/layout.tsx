@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Orbitron, Rajdhani } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const rajdhani = Rajdhani({ variable: "--font-rajdhani", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
-const orbitron = Orbitron({ variable: "--font-orbitron", subsets: ["latin"], weight: ["500", "700", "900"] });
-const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
+const grotesk = Inter({ variable: "--font-grotesk", subsets: ["latin"] });
+const code = JetBrains_Mono({ variable: "--font-code", subsets: ["latin"] });
 
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
@@ -18,13 +17,13 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Athul Babu Teeyancheri | Full Stack Developer",
     description: "React, Node.js and Rails developer based in Ontario, Canada.",
-    images: ["/media/guide-portrait.jpg"],
+    images: ["/media/og.jpg"],
   },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${rajdhani.variable} ${orbitron.variable} ${jetbrains.variable} antialiased`}>
+    <html lang="en" className={`${grotesk.variable} ${code.variable} antialiased`}>
       <body className="min-h-svh font-sans">{children}</body>
     </html>
   );

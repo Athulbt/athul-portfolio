@@ -1,138 +1,154 @@
 "use client";
 
-import { motion } from "motion/react";
-import { useEffect, useState } from "react";
-import type { MediaManifest } from "@/models/media.model";
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import type { Profile, Tech } from "@/models/types";
+import { openChat } from "../components/ChatWidget";
 import { openContact } from "../components/ContactModal";
-import { openChat } from "../components/HoloCall";
-import HoloPortrait from "../components/HoloPortrait";
-import { openTerminal } from "../components/Terminal";
-import { TechLogo } from "../components/ui";
+import TechCube from "../components/TechCube";
+import { Plus, Spark, Streaks } from "../components/ui";
 
-function useTypewriter(words: string[]) {
-  const [text, setText] = useState("");
-  useEffect(() => {
-    let w = 0, i = 0, deleting = false, timer: ReturnType<typeof setTimeout>;
-    const tick = () => {
-      const word = words[w];
-      i += deleting ? -1 : 1;
-      setText(word.slice(0, i));
-      if (!deleting && i === word.length) { deleting = true; timer = setTimeout(tick, 1600); return; }
-      if (deleting && i === 0) { deleting = false; w = (w + 1) % words.length; }
-      timer = setTimeout(tick, deleting ? 35 : 70);
-    };
-    timer = setTimeout(tick, 400);
-    return () => clearTimeout(timer);
-  }, [words]);
-  return text;
-}
+const EASE = [0.2, 0.7, 0.2, 1] as const;
+const WORD = "DEVELOPER";
+const COLUMNS = ["left-0", "left-1/4 hidden md:block", "left-1/2 hidden md:block", "left-3/4 hidden md:block", "left-full"];
+const ROWS = ["top-[4.5rem]", "top-[42%] hidden md:block", "top-[72%] hidden md:block"];
 
-const item = {
-  hidden: { opacity: 0, y: 30 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.2, 0.7, 0.2, 1] as const } },
-};
-
-// Character-sheet attributes (just for fun, like an RPG stat screen)
-const ATTRIBUTES = [
-  { name: "Frontend", value: 9 },
-  { name: "Backend", value: 8 },
-  { name: "Debugging", value: 9 },
-  { name: "Coffee tolerance", value: 10 },
-];
-
-export default function Hero({ profile, orbit, media }: { profile: Profile; orbit: Tech[]; media: MediaManifest }) {
-  const role = useTypewriter(profile.roles);
+/**
+ * An orange panel on a dark ground. The panel is a size container, so everything on it
+ * is measured in cqw/cqh (percent of the panel) and keeps its proportions on any screen.
+ */
+export default function Hero({ profile, tools, year }: { profile: Profile; tools: Tech[]; year: number }) {
+  const reduce = useReducedMotion();
+  // The portrait and the backdrop word drift in opposite directions with the cursor.
+  const mx = useSpring(useMotionValue(0), { stiffness: 60, damping: 18 });
+  const portraitX = useTransform(mx, [-1, 1], [12, -12]);
+  const wordX = useTransform(mx, [-1, 1], [-18, 18]);
 
   return (
-    <section id="home" className="relative flex min-h-svh items-center px-4 pt-28 pb-24 sm:px-[5vw]">
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
-        <motion.div initial="hidden" animate="show" transition={{ staggerChildren: 0.12 }}>
-          <motion.p variants={item} className="hud-label flex flex-wrap items-center gap-2 text-cyan">
-            <span className="blink text-red">●</span> Location: Stackopolis 2077 <span className="text-muted">{"//"}</span> {profile.location}
-          </motion.p>
-          <motion.h1
-            variants={item}
-            className="glitch mt-4 font-display text-5xl leading-[0.95] font-black tracking-wide uppercase sm:text-7xl"
-            data-text="Athul Babu"
-          >
-            Athul Babu
-          </motion.h1>
-          <motion.p variants={item} className="mt-1 font-display text-2xl font-bold tracking-[0.25em] text-yellow uppercase sm:text-3xl">
-            Teeyancheri
-          </motion.p>
-          <motion.p variants={item} className="mt-5 min-h-[1.5em] font-mono text-lg text-cyan sm:text-xl">
-            {">"} {role}
-            <span className="blink ml-0.5">_</span>
-          </motion.p>
-          <motion.p variants={item} className="mt-4 max-w-xl text-xl leading-relaxed text-ink/85">
-            I build production web apps end-to-end, from React interfaces to Node.js and Rails APIs. Need a website? You just found your fixer.
-          </motion.p>
+    <section
+      id="home"
+      className="relative h-[var(--hero-h)] overflow-hidden bg-ink text-white [--line:rgb(255_255_255/0.22)]"
+      onPointerMove={(e) => {
+        if (!reduce && e.pointerType === "mouse") mx.set((e.clientX / window.innerWidth) * 2 - 1);
+      }}
+    >
+      <div aria-hidden className="absolute inset-0 bg-[#f04a22] md:inset-x-[4.5%] md:inset-y-[7.5%] md:blur-xl" />
+      <Streaks />
 
-          {/* Quest tracker */}
-          <motion.div variants={item} className="mt-6 max-w-md border-l-2 border-yellow bg-black/50 px-4 py-3 backdrop-blur-sm">
-            <p className="hud-label text-yellow">Current objective</p>
-            <p className="mt-1 text-lg">Find a full stack developer</p>
-            <p className="text-sm text-cyan">✓ Located: Athul, 0.0 km away</p>
-          </motion.div>
-
-          <motion.div variants={item} className="mt-8 flex flex-wrap gap-3">
-            <a href="#projects" className="btn-y">See my work</a>
-            <button onClick={() => openContact("website")} className="btn-ghost btn-red">Need a website?</button>
-            <button onClick={openChat} className="btn-ghost">Talk to me</button>
-            <button onClick={openTerminal} className="btn-ghost !font-mono !normal-case !tracking-normal">&gt;_ terminal</button>
-          </motion.div>
+      <motion.div
+        className="absolute inset-0 overflow-hidden rounded-[2px] bg-[linear-gradient(112deg,rgb(190_66_16/0.84)_0%,rgb(217_75_22/0.8)_38%,rgb(243_77_40/0.84)_100%)] shadow-[0_0_90px_rgb(243_77_40/0.35)] [container-type:size] md:inset-x-[3.5%] md:inset-y-[5.5%]"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.7 }}
+      >
+        {/* Backdrop word */}
+        <motion.div
+          aria-hidden
+          style={{ x: wordX }}
+          className="absolute inset-x-[var(--gutter)] top-[14.5rem] flex justify-between text-[min(14.2cqw,34cqh)] leading-[0.8] font-extrabold text-white md:top-[calc(4.5rem+5cqh)]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.09 }}
+          transition={{ duration: 1.4, delay: 0.5 }}
+        >
+          {[...WORD].map((c, i) => <span key={i}>{c}</span>)}
         </motion.div>
 
-        {/* Character sheet with the realistic portrait */}
-        <motion.div
-          className="relative mx-auto w-full max-w-[400px]"
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.9, delay: 0.3, ease: [0.2, 0.7, 0.2, 1] }}
-        >
-          <div className="brackets">
-            <div className="cut panel overflow-hidden">
-              <div className="flex items-center justify-between bg-yellow px-3 py-1 text-black">
-                <span className="font-display text-[10px] font-bold tracking-[0.25em]">CHARACTER // ATHUL</span>
-                <span className="font-display text-[10px] font-bold">LVL 99</span>
-              </div>
-              <div className="relative aspect-[4/5]">
-                <HoloPortrait media={media} pose="wave" sizes="(max-width: 1024px) 90vw, 400px" />
-                <div className="absolute top-3 right-3 bg-black/70 px-2 py-1 font-mono text-[10px] text-cyan">
-                  CLASS: FULL STACK DEV
-                </div>
-                <div className="absolute bottom-3 left-3 bg-black/70 px-2 py-1 font-mono text-[10px] text-yellow">
-                  THREAT LEVEL: FRIENDLY
-                </div>
-              </div>
-              <div className="space-y-2 p-4">
-                {ATTRIBUTES.map((a, i) => (
-                  <div key={a.name} className="flex items-center gap-3">
-                    <span className="hud-label w-32 shrink-0 !text-[9px] text-muted">{a.name}</span>
-                    <div className="flex flex-1 gap-0.5">
-                      {Array.from({ length: 10 }, (_, k) => (
-                        <motion.span
-                          key={k}
-                          className={`h-2 flex-1 ${k < a.value ? "bg-yellow" : "bg-white/10"}`}
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          transition={{ delay: 1 + i * 0.15 + k * 0.04 }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                ))}
-                <div className="flex flex-wrap gap-2 pt-2">
-                  {orbit.slice(0, 6).map((t) => (
-                    <TechLogo key={t.id} tech={t} size={30} />
-                  ))}
-                </div>
-              </div>
-            </div>
+        {/* Architectural grid */}
+        <motion.div aria-hidden className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, delay: 0.3 }}>
+          {ROWS.map((r) => <span key={r} className={`absolute inset-x-0 h-px bg-[var(--line)] ${r}`} />)}
+          <div className="absolute inset-y-0 right-[var(--gutter)] left-[var(--gutter)]">
+            {COLUMNS.map((c) => <span key={c} className={`absolute inset-y-0 w-px bg-[var(--line)] ${c}`} />)}
+            {COLUMNS.map((c) => <Plus key={c} className={`top-[4.5rem] ${c}`} />)}
+            {["left-0", "left-1/4", "left-3/4", "left-full"].map((c) => <Plus key={c} className={`top-[42%] hidden md:block ${c}`} />)}
+            {["left-0", "left-3/4", "left-full"].map((c) => <Plus key={c} className={`top-[72%] hidden md:block ${c}`} />)}
           </div>
         </motion.div>
-      </div>
+
+        {/* Portrait. The head sits 60% across the cut-out, so that point is centred; the mask melts the jacket into the panel. */}
+        <motion.div
+          style={{ x: portraitX }}
+          className="absolute inset-0 [mask-image:linear-gradient(to_bottom,#000_58%,transparent_96%)]"
+        >
+          <motion.div
+            className="absolute top-[max(17cqh,11.5rem)] left-1/2 aspect-square w-[min(77cqh,185cqw)] md:top-[4.5cqh] md:w-[min(124cqh,108cqw)] md:portrait:top-auto md:portrait:w-[92cqw] md:portrait:bottom-0"
+            style={{ x: "-59.8%" }}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.1, delay: 0.15, ease: EASE }}
+          >
+            <Image src={profile.cutout} alt={`Portrait of ${profile.name}`} fill priority unoptimized className="object-contain" />
+          </motion.div>
+        </motion.div>
+
+        {/* Introduction */}
+        <motion.div
+          className="absolute top-[5.5rem] left-[var(--gutter)] max-w-[calc(100%-2*var(--gutter)-8.25rem)] pl-3 md:top-[calc(42%+1.1rem)] md:max-w-[min(18rem,23cqw)] md:pl-0"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.55, ease: EASE }}
+        >
+          <p className="text-sm leading-[1.6] md:text-[15px] font-medium uppercase">
+            I build modern software, <br className="hidden xl:block" />create digital experiences <br className="hidden xl:block" />and turn ideas into reality.
+          </p>
+          <div className="mt-4 hidden flex-wrap gap-x-6 gap-y-2 text-[15px] font-medium md:flex">
+            <button onClick={() => openContact("website")} className="link cursor-pointer decoration-white/60">Need a website?</button>
+            <button onClick={openChat} className="link cursor-pointer decoration-white/60">Chat with me</button>
+          </div>
+        </motion.div>
+
+        {/* 3D toolbox: beside the introduction on phones, mid-right on larger screens */}
+        <motion.div
+          className="absolute top-[5.5rem] right-[calc(var(--gutter)+0.5rem)] w-[7.25rem] md:top-[calc(42%-3rem)] md:right-[var(--gutter)] md:w-[clamp(11.5rem,14.5cqw,16rem)]"
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.7, ease: EASE }}
+        >
+          <div className="float rounded-[3px] bg-white/90 p-1.5 text-ink md:p-2">
+            <TechCube techs={tools} />
+            <span className="flex items-start gap-1.5 px-0.5 pt-1.5 pb-0.5 md:px-1 md:pt-2">
+              <Spark className="mt-[3px] hidden h-3.5 w-3.5 shrink-0 md:block" />
+              <span className="min-w-0 leading-snug">
+                <b className="block truncate text-sm font-semibold uppercase">My toolbox</b>
+                <span className="text-xs whitespace-nowrap text-ink/75">/ Drag to spin</span>
+              </span>
+            </span>
+          </div>
+        </motion.div>
+
+        {/* Name */}
+        <div className="absolute bottom-[8.25rem] left-[var(--gutter)] md:bottom-[3.75cqh]">
+          <p className="mb-1 text-lg font-semibold">©{year}</p>
+          <h1 aria-label={profile.name} className="flex overflow-hidden pr-[0.06em] text-[min(26.5cqw,20cqh)] leading-[0.8] font-extrabold tracking-[-0.05em] md:text-[min(15cqw,22.5cqh,calc((100cqw-26rem)/3.3))]">
+            {[..."ATHUL"].map((c, i) => (
+              <motion.span key={i} aria-hidden className="inline-block py-[0.04em]" initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 0.9, delay: 0.3 + i * 0.06, ease: EASE }}>
+                {c}
+              </motion.span>
+            ))}
+          </h1>
+        </div>
+
+        {/* Let's talk */}
+        <motion.a
+          href="#contact"
+          className="group absolute right-[var(--gutter)] bottom-5 left-[var(--gutter)] flex items-stretch gap-3.5 rounded-[4px] bg-[#080808]/95 p-3 transition-colors hover:bg-black md:bottom-[3.75cqh] md:left-auto md:w-[19.375rem]"
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          whileHover={{ y: -4 }}
+          transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
+        >
+          <Image src="/media/athul-thumb.jpg" alt="" width={112} height={112} className="h-[5.0625rem] w-[5.0625rem] rounded-[2px]" />
+          <span className="flex min-w-0 flex-1 flex-col justify-between">
+            <span className="flex items-start justify-between text-sm text-white/75">Let’s Talk <Spark className="h-[18px] w-[18px] text-white" /></span>
+            <span className="flex items-end justify-between gap-2">
+              <span className="min-w-0"><b className="block text-base leading-tight font-semibold">{profile.shortName}</b><span className="text-[13px] whitespace-nowrap text-white/75">Software Developer</span></span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden bg-white text-ink">
+                <ArrowUpRight aria-hidden className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
+              </span>
+            </span>
+          </span>
+        </motion.a>
+      </motion.div>
     </section>
   );
 }

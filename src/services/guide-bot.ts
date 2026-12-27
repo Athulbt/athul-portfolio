@@ -1,4 +1,4 @@
-import { CITY, CONTACT_ACTIONS, JOKES, type ChatAction, type ChatReply } from "@/models/chat.model";
+import { CONTACT_ACTIONS, JOKES, type ChatAction, type ChatReply } from "@/models/chat.model";
 import { experiences } from "@/models/experience.model";
 import { education, profile } from "@/models/profile.model";
 import { projects } from "@/models/project.model";
@@ -32,7 +32,7 @@ const INTENTS: { test: RegExp; answer: () => string }[] = [
   },
   {
     test: CONTACT,
-    answer: () => `Beam me a message at ${profile.email} 📡 or find me on LinkedIn. I reply faster than a flying taxi in rush hour.`,
+    answer: () => `Email me at ${profile.email} 📬 or find me on LinkedIn. I reply faster than npm install.`,
   },
   {
     test: /\b(project|built|portfolio|made|github|code)/i,
@@ -40,12 +40,12 @@ const INTENTS: { test: RegExp; answer: () => string }[] = [
       `Here are some of my favourite builds:\n${projects
         .slice(0, 5)
         .map((p) => `${p.emoji} ${p.title}: ${p.tagline}`)
-        .join("\n")}\n\nScroll to Projects and click any card to see the real code! 👀`,
+        .join("\n")}\n\nScroll to Work and click any card to see the real code! 👀`,
   },
   {
     test: /\b(experience|work|job|career|company|intern)/i,
     answer: () =>
-      `My route through the galaxy so far:\n${experiences.map((e) => `• ${e.role} @ ${e.company.name} (${e.start} – ${e.end})`).join("\n")}`,
+      `Where I've worked so far:\n${experiences.map((e) => `• ${e.role} @ ${e.company.name} (${e.start} – ${e.end})`).join("\n")}`,
   },
   {
     test: /\b(skill|stack|tech|language|framework|tools?)\b/i,
@@ -61,16 +61,16 @@ const INTENTS: { test: RegExp; answer: () => string }[] = [
   },
   {
     test: /\b(where|location|live|based|city|canada)/i,
-    answer: () => `In real life I'm in ${profile.location} 🇨🇦. In here, I'm your Fixer in ${CITY}. Mind the flying cars! 🚗`,
+    answer: () => `I'm in ${profile.location} 🇨🇦, and happy to work with people anywhere.`,
   },
   {
     test: /\b(who|about|yourself|introduce|athul|name)/i,
     answer: () =>
-      `I'm Athul, a Full Stack Software Developer in Ontario 👋 I build React, Node.js and Rails apps, and before that I trained robots and ML models in India. In this city I'm your Fixer: I find you the right dev for the gig (spoiler: it's me). 😄`,
+      `I'm Athul, a Full Stack Software Developer in Ontario 👋 I build React, Node.js and Rails apps, and before that I trained robots and ML models in India. Looking for a dev? You found one. 😄`,
   },
   {
     test: /\b(hi|hello|hey|yo|sup|namaste|hola)\b/i,
-    answer: () => `Hey traveller! 👋 Welcome to ${CITY}. I'm Athul, your Fixer. Ask about my work, projects or skills, or ask for a joke!`,
+    answer: () => `Hey! 👋 I'm Athul. Ask about my work, projects or skills, or ask for a joke!`,
   },
 ];
 
@@ -78,9 +78,9 @@ export function guideReply(message: string): ChatReply {
   const intent = INTENTS.find((i) => i.test.test(message));
   let reply = intent
     ? intent.answer()
-    : `Hmm, my circuits don't have that one yet 🤖 Try asking about my projects, skills or experience. Or email the real me and I'll answer properly!`;
+    : `Hmm, I don't have an answer for that one yet 🤔 Try asking about my projects, skills or experience. Or email me and I'll answer properly!`;
 
-  // Sprinkle a joke into some answers, because this is a fun city.
+  // Sprinkle a joke into some answers.
   if (intent && !/joke/i.test(message) && Math.random() < 0.3) {
     reply += `\n\nBonus joke: ${randomJoke()}`;
   }

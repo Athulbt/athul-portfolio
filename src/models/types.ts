@@ -20,7 +20,8 @@ export interface Profile {
   roles: string[];
   location: string;
   summary: string[];
-  photo: string; // shown only in the About section
+  photo: string;
+  cutout: string; // background-free portrait for the hero
   email: string;
   links: { github: string; linkedin: string; repo: string };
 }
@@ -59,6 +60,7 @@ export interface Project {
   tagline: string;
   emoji: string;
   logo?: string;
+  image?: string; // screenshot under /public
   category: "Client" | "Full Stack" | "AI / ML" | "Hardware" | "Web";
   description: string;
   stack: TechId[];

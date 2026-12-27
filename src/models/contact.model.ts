@@ -21,8 +21,12 @@ export const CONTACT_TEMPLATES: Record<ContactKind, { title: string; subject: st
   },
 };
 
-export function composeLinks(email: string, kind: ContactKind) {
-  const { subject, body } = CONTACT_TEMPLATES[kind];
+/** What the visitor typed in the contact form; replaces the template body. */
+export interface ContactDraft { name: string; message: string }
+
+export function composeLinks(email: string, kind: ContactKind, draft?: ContactDraft) {
+  const { subject, body: template } = CONTACT_TEMPLATES[kind];
+  const body = draft ? `Hi Athul,\n\n${draft.message}\n\n${draft.name}`.trimEnd() : template;
   const s = encodeURIComponent(subject);
   const b = encodeURIComponent(body);
   return {

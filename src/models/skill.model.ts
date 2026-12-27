@@ -15,6 +15,9 @@ const names: Record<TechId, string> = {
 
 export const tech = (id: TechId): Tech => ({ id, name: names[id] });
 
+// The six faces of the cube on the first page.
+export const mainTools: TechId[] = ["react", "nodejs", "typescript", "rails", "docker", "python"];
+
 export const skillGroups: SkillGroup[] = [
   { title: "Languages", items: ["javascript", "typescript", "python", "ruby", "java", "csharp", "c"] },
   { title: "Frontend", items: ["react", "nextjs", "tailwindcss", "stimulusjs", "bootstrap", "vitejs", "html5", "css3"] },
@@ -24,6 +27,3 @@ export const skillGroups: SkillGroup[] = [
   { title: "AI & ML", items: ["tensorflow", "keras", "opencv", "pandas", "numpy", "matplotlib"] },
   { title: "Tools", items: ["vscode", "intellij", "postman", "jira", "jest", "junit", "maven", "claude", "githubcopilot"] },
 ];
-
-// Logos that orbit the avatar in the hero.
-export const orbitTech: TechId[] = ["react", "nodejs", "rails", "mongodb", "docker", "azure", "python", "typescript"];

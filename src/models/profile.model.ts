@@ -17,6 +17,7 @@ export const profile: Profile = {
     "I care about clean APIs, accessible mobile-first UIs, and tests that catch things before users do. I also use AI tools like Claude Code and GitHub Copilot every day to move faster.",
   ],
   photo: "/media/athul-photo.jpg",
+  cutout: "/media/athul-cutout.webp",
   email: "athuljr240701@gmail.com",
   links: {
     github: "https://github.com/Athulbt",

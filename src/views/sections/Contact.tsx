@@ -1,93 +1,109 @@
 "use client";
 
-import Image from "next/image";
-import { useState } from "react";
+import { useAnimationFrame, useInView, useReducedMotion } from "motion/react";
+import { useRef, useState, type FormEvent } from "react";
+import type { ContactKind } from "@/models/contact.model";
 import type { Profile } from "@/models/types";
+import { openBuildInfo } from "../components/BuildInfo";
+import { openChat } from "../components/ChatWidget";
 import { openContact } from "../components/ContactModal";
-import { openChat } from "../components/HoloCall";
-import { Reveal } from "../components/ui";
+import { openTerminal } from "../components/Terminal";
+import { Reveal, Streaks } from "../components/ui";
 
-export default function Contact({ profile }: { profile: Profile }) {
-  const [copied, setCopied] = useState(false);
+const TOPICS: { kind: ContactKind; label: string }[] = [
+  { kind: "website", label: "a new website" },
+  { kind: "hire", label: "a job opening" },
+  { kind: "hello", label: "saying hello" },
+];
+const BLANK = "border-0 border-b-2 border-white/50 bg-transparent px-1 text-[#ff8a5e] placeholder:text-white/50 focus:border-white focus:outline-none";
 
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      openContact("hello");
-    }
-  };
+/** Headline whose letters swell near the cursor, and breathe in a wave when there isn't one. */
+function LivingHeadline({ text }: { text: string }) {
+  const reduce = useReducedMotion();
+  const letters = useRef<(HTMLSpanElement | null)[]>([]);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const box = useRef<HTMLHeadingElement>(null);
+  const visible = useInView(box);
+
+  useAnimationFrame((time) => {
+    if (reduce || !visible) return;
+    letters.current.forEach((el, i) => {
+      if (!el) return;
+      let target = 550 + 330 * Math.sin(time / 900 - i * 0.65);
+      if (pointer.current) {
+        const r = el.getBoundingClientRect();
+        const d = Math.hypot(pointer.current.x - (r.left + r.width / 2), pointer.current.y - (r.top + r.height / 2));
+        target = 200 + 700 * Math.max(0, 1 - d / (window.innerWidth * 0.28));
+      }
+      const current = Number(el.style.fontWeight) || 800;
+      el.style.fontWeight = String(Math.round(current + (target - current) * 0.14));
+    });
+  });
 
   return (
-    <section id="contact" className="relative mx-auto max-w-5xl px-4 py-32 sm:px-[5vw]">
-      <Reveal className="text-center">
-        <p className="hud-label text-cyan">
-          <span className="bg-yellow px-2 py-0.5 font-bold text-black">06</span> {"// "}Fixer contact
-        </p>
-        <h2 className="glitch mt-4 font-display text-4xl font-black tracking-wide uppercase sm:text-6xl" data-text="Let's build">
-          Let&apos;s build
-        </h2>
-        <p className="font-display text-2xl font-bold tracking-[0.2em] text-yellow uppercase sm:text-3xl">something</p>
-        <p className="mx-auto mt-5 max-w-xl text-xl text-ink/80">
-          I&apos;m open to full stack developer roles in Canada, and I take freelance website gigs. No corpo red tape, just good code.
-        </p>
-      </Reveal>
+    <h2
+      ref={box}
+      aria-label={text}
+      onPointerMove={(e) => { if (e.pointerType === "mouse") pointer.current = { x: e.clientX, y: e.clientY }; }}
+      onPointerLeave={() => { pointer.current = null; }}
+      className="display cursor-default text-[min(21vw,24rem)] whitespace-pre"
+    >
+      {[...text].map((c, i) => <span key={i} aria-hidden ref={(el) => { letters.current[i] = el; }}>{c}</span>)}
+    </h2>
+  );
+}
 
-      <div className="mt-12 grid gap-5 md:grid-cols-2">
-        {/* New gig: website request */}
-        <Reveal delay={0.1}>
-          <div className="cut panel relative h-full overflow-hidden p-6 sm:p-8">
-            <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-red/25 blur-3xl" />
-            <p className="hud-label text-red"><span className="blink">●</span> New gig available</p>
-            <h3 className="mt-3 font-display text-xl font-bold uppercase">Need a website?</h3>
-            <p className="mt-3 text-lg text-ink/80">
-              Booking sites, business pages, dashboards, full stack apps. I built the site that grew Lambton Window Pros&apos; online bookings by 30%. Tell me what you need.
-            </p>
-            <p className="mt-3 font-mono text-sm text-yellow">Reward: a website that actually works ✓</p>
-            <button onClick={() => openContact("website")} className="btn-y mt-6">
-              Accept gig: email me
-            </button>
-          </div>
-        </Reveal>
+/** A letter with blanks. It becomes an email the visitor sends from their own account. */
+function LetterForm() {
+  const [kind, setKind] = useState<ContactKind>("website");
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    openContact(kind, { name: String(data.get("name")).trim(), message: String(data.get("message")).trim() });
+  };
+  return (
+    <form onSubmit={submit} className="text-[clamp(1.5rem,3vw,2.7rem)] leading-[1.55] font-semibold tracking-[-0.03em]">
+      <p>
+        Hi Athul, I&apos;m{" "}
+        <input name="name" aria-label="Your name" placeholder="your name" required maxLength={80} autoComplete="name" className={`${BLANK} w-[8.5em] max-w-full`} />{" "}
+        and I&apos;m writing about{" "}
+        <select name="topic" aria-label="What it's about" value={kind} onChange={(e) => setKind(e.target.value as ContactKind)} className={`${BLANK} max-w-full cursor-pointer`}>
+          {TOPICS.map((t) => <option key={t.kind} value={t.kind} className="bg-white text-lg text-ink">{t.label}</option>)}
+        </select>.
+      </p>
+      <textarea name="message" aria-label="Your message" placeholder="Here's what I have in mind..." required maxLength={1500} rows={3} className={`${BLANK} mt-4 block w-full resize-y text-[0.8em] leading-normal`} />
+      <button className="btn btn-white mt-8 px-7 py-4 text-lg tracking-normal">Write the email</button>
+    </form>
+  );
+}
 
-        {/* Just say hello */}
-        <Reveal delay={0.18}>
-          <div className="cut panel h-full p-6 sm:p-8">
-            <p className="hud-label text-cyan">Open channel</p>
-            <h3 className="mt-3 font-display text-xl font-bold uppercase">Just say hello</h3>
-            <p className="mt-3 text-lg text-ink/80">Recruiter, fellow dev or just curious? Ping me. I answer faster than a flying cab in rush hour.</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button onClick={() => openContact("hello")} className="btn-y">Say hello 👋</button>
-              <button onClick={openChat} className="btn-ghost">Holo-call me</button>
-            </div>
-            <button onClick={copyEmail} className="mt-4 block font-mono text-sm text-muted hover:text-cyan">
-              {copied ? "✓ copied to clipboard" : `${profile.email} ⧉`}
-            </button>
-          </div>
-        </Reveal>
+export default function Contact({ profile, year }: { profile: Profile; year: number }) {
+  return (
+    <section id="contact" className="tone-ink relative overflow-hidden px-[var(--gutter)] pt-20 pb-8 sm:pt-28">
+      <Streaks faint />
+      <div className="relative">
+        <LivingHeadline text="Let’s talk" />
+        <div className="mt-12 grid gap-12 lg:grid-cols-3 lg:gap-0">
+          <Reveal className="lg:col-span-2 lg:pr-12"><LetterForm /></Reveal>
+          <Reveal delay={0.1} className="text-lg lg:pl-8">
+            <p>I&apos;m open to full stack developer roles in Canada, and to website projects of any size.</p>
+            <ul className="mt-6 space-y-2.5">
+              <li><button onClick={() => openContact("hello")} className="link cursor-pointer break-all">{profile.email}</button></li>
+              <li><a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" className="link">LinkedIn</a></li>
+              <li><a href={profile.links.github} target="_blank" rel="noopener noreferrer" className="link">GitHub</a></li>
+              <li><button onClick={openChat} className="link cursor-pointer">Chat with me</button></li>
+            </ul>
+          </Reveal>
+        </div>
+        <footer className="rule soft mt-20 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t pt-6 pr-16">
+          <span>©{year} {profile.name}</span>
+          <span className="flex flex-wrap gap-x-7 gap-y-2">
+            <button onClick={openBuildInfo} className="link cursor-pointer">How I built this</button>
+            <a href={profile.links.repo} target="_blank" rel="noopener noreferrer" className="link">Source code</a>
+            <button onClick={openTerminal} className="link cursor-pointer">Terminal</button>
+          </span>
+        </footer>
       </div>
-
-      <Reveal delay={0.25} className="mt-8 flex justify-center gap-4">
-        {[
-          { href: profile.links.linkedin, logo: "/logos/tech/linkedin.svg", label: "LinkedIn" },
-          { href: profile.links.github, logo: "/logos/tech/github.svg", label: "GitHub" },
-        ].map((l) => (
-          <a
-            key={l.label}
-            href={l.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hud-label flex items-center gap-2 border border-line bg-card px-5 py-3 transition hover:-translate-y-1 hover:border-yellow"
-          >
-            <span className="cut-sm grid h-7 w-7 place-items-center bg-white p-1">
-              <Image src={l.logo} alt="" width={20} height={20} unoptimized />
-            </span>
-            {l.label}
-          </a>
-        ))}
-      </Reveal>
     </section>
   );
 }

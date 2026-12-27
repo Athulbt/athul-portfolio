@@ -19,8 +19,6 @@ export interface ChatReply {
   remaining?: number;
 }
 
-export const CITY = "Stackopolis 2077";
-
 export const CHAT_LIMITS = {
   perVisitorPerDay: 20,   // like a free plan: a few messages a day per visitor
   globalPerDay: 800,      // keeps the whole site inside Gemini's free quota
@@ -44,7 +42,7 @@ export const JOKES = [
   "There are 10 types of people: those who understand binary and those who don't. 🤓",
   "I'd tell you a CSS joke, but it might not be centered. 😅",
   "Debugging is like being the detective in a crime movie where you're also the murderer. 🕵️",
-  "The flying cars here run on JavaScript. That's why they sometimes crash on `undefined`. 🚗💥",
+  "I asked JavaScript what it wanted for dinner. It said `undefined`. 🍽️",
   "My code doesn't have bugs. It has surprise features. ✨",
   "Why did the developer go broke? He used up all his cache. 💸",
   "I tried to write a Docker joke, but it only works on my machine. 🐳",

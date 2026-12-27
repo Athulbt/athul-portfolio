@@ -4,10 +4,10 @@ import { cacheLife } from "next/cache";
 import { experiences } from "@/models/experience.model";
 import { certifications, education, profile } from "@/models/profile.model";
 import { otherRepos, projects } from "@/models/project.model";
-import { orbitTech, skillGroups, tech } from "@/models/skill.model";
-import type { Project, RepoStats, Tech } from "@/models/types";
+import { services } from "@/models/service.model";
+import { mainTools, skillGroups, tech } from "@/models/skill.model";
+import type { Project, RepoStats, Tech, TechId } from "@/models/types";
 import { getRepoStats } from "@/services/github.service";
-import { getMediaManifest } from "@/services/media.service";
 
 const GITHUB_BASE = profile.links.github;
 
@@ -27,6 +27,15 @@ export interface ProjectViewModel extends Omit<Project, "stack"> {
 }
 
 export type PortfolioViewModel = Awaited<ReturnType<typeof getPortfolio>>;
+
+/** Where each skill shows up in the jobs and projects on this site. */
+function getSkillUsage() {
+  const usage: Partial<Record<TechId, { jobs: string[]; projects: { id: string; title: string }[] }>> = {};
+  const entry = (id: TechId) => (usage[id] ??= { jobs: [], projects: [] });
+  experiences.forEach((e) => e.stack.forEach((id) => entry(id).jobs.push(e.company.name)));
+  projects.forEach((p) => p.stack.forEach((id) => entry(id).projects.push({ id: p.id, title: p.title })));
+  return usage;
+}
 
 /**
  * Controller: combines the static models with live GitHub data
@@ -48,13 +57,15 @@ export async function getPortfolio() {
 
   return {
     readme: await getReadme(),
-    media: await getMediaManifest(),
+    year: new Date().getFullYear(),
     profile,
     experiences: experiences.map((e) => ({ ...e, stack: e.stack.map(tech) })),
     projects: projectViews,
     moreRepos: otherRepos.map((r) => ({ ...r, url: `${GITHUB_BASE}/${r.name}` })),
     skills: skillGroups.map((g) => ({ title: g.title, items: g.items.map(tech) })),
-    orbit: orbitTech.map(tech),
+    skillUsage: getSkillUsage(),
+    mainTools: mainTools.map(tech),
+    services,
     education,
     certifications,
     github: {

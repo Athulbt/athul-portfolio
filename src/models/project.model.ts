@@ -8,6 +8,7 @@ export const projects: Project[] = [
     tagline: "Booking platform for a local business",
     emoji: "🪟",
     logo: "/logos/company/lambton-window-pros.png",
+    image: "/work/lambton-window-pros.jpg",
     category: "Client",
     description:
       "The company's official website, with online appointment booking, a role-based admin dashboard and automated email notifications. Online bookings went up 30% after launch.",
@@ -159,6 +160,7 @@ while True:
   },
   {
     id: "comment-analysis",
+    image: "/work/comment-analysis.jpg",
     title: "Comment Analysis",
     tagline: "Multilingual sentiment analysis with Gemini",
     emoji: "💬",
