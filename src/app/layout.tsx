@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Overpass } from "next/font/google";
 import "./globals.css";
 
-const grotesk = Inter({ variable: "--font-grotesk", subsets: ["latin"] });
+// Overpass descends from Highway Gothic, the lettering on North American road signs.
+const signs = Overpass({ variable: "--font-signs", subsets: ["latin"] });
 const code = JetBrains_Mono({ variable: "--font-code", subsets: ["latin"] });
 
 // Fixed on purpose: Vercel's own variable can point at a domain that isn't set up yet.
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${grotesk.variable} ${code.variable} antialiased`}>
+    <html lang="en" className={`${signs.variable} ${code.variable} antialiased`}>
       <body className="min-h-svh font-sans">{children}</body>
     </html>
   );

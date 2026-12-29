@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, CalendarCheck, Check, Container, Database, Globe, Layers, LayoutDashboard, Plus, Wrench, type LucideIcon } from "lucide-react";
+import { Bot, CalendarCheck, Check, Container, Database, Globe, Layers, LayoutDashboard, Wrench, type LucideIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import type { Service, ServiceId } from "@/models/service.model";
@@ -22,29 +22,25 @@ export default function Services({ services }: { services: Service[] }) {
   const send = () => openContact("website", chosen.length ? { name: "", message: `I need ${joinWords(chosen.map((s) => s.ask))}.\n\nHere's a bit about it: ` } : undefined);
 
   return (
-    <Section id="services" tone="orange" title="Services" count={services.length} lines={false} intro="Tap what you need and I'll write the request for you.">
-      <ul className="rule grid border-t border-l sm:grid-cols-2 lg:grid-cols-4">
+    <Section id="services" tone="marigold" land="theyyam" lane="right" sign="works" block="tea" title="Services" count={services.length} intro="Work ahead! Tap the signs you need and I'll write the request for you.">
+      <ul className="grid gap-x-8 gap-y-9 sm:grid-cols-2 sm:gap-y-14 lg:grid-cols-4">
         {services.map((s) => {
           const Icon = ICONS[s.id];
           const on = picked.includes(s.id);
           return (
-            <li key={s.id} className="rule relative border-r border-b">
-              <button
-                onClick={() => toggle(s.id)}
-                aria-pressed={on}
-                className={`group relative flex h-full w-full cursor-pointer gap-4 overflow-hidden p-5 text-left transition-colors duration-300 sm:min-h-[15rem] sm:flex-col sm:justify-between sm:p-6 ${on ? "text-ink" : "text-white"}`}
-              >
-                {/* White floods the cell from its corner when picked */}
-                <span aria-hidden className={`absolute inset-0 bg-white transition-[clip-path] duration-500 ease-out ${on ? "[clip-path:circle(150%_at_92%_10%)]" : "[clip-path:circle(0%_at_92%_10%)]"}`} />
-                <span className="relative flex shrink-0 items-start justify-between">
-                  <Icon aria-hidden strokeWidth={1.4} className="h-9 w-9 transition-transform duration-500 group-hover:-rotate-12 sm:h-12 sm:w-12" />
+            <li key={s.id}>
+              <button onClick={() => toggle(s.id)} aria-pressed={on} className="group flex h-full w-full cursor-pointer items-center gap-7 text-left sm:flex-col sm:items-start sm:gap-9">
+                {/* A diamond road-work sign that turns green once it is picked */}
+                <span className="relative m-3.5 grid h-[4.4rem] w-[4.4rem] shrink-0 place-items-center sm:m-6 sm:h-28 sm:w-28">
+                  <span aria-hidden className={`absolute inset-0 rounded-[12px] p-1 transition-[rotate,background-color] duration-500 ease-out sm:rounded-[18px] sm:p-1.5 ${on ? "rotate-[225deg] bg-kerala-green text-white" : "rotate-45 bg-kerala-red text-white group-hover:rotate-[52deg]"}`}>
+                    <span className="block h-full w-full rounded-[9px] border-[3px] border-current sm:rounded-[13px] sm:border-4" />
+                  </span>
+                  <Icon aria-hidden strokeWidth={2} className="relative h-9 w-9 text-white sm:h-14 sm:w-14" />
+                  {on && <span className="absolute -top-3 -right-3 grid h-8 w-8 place-items-center rounded-full bg-ink text-white"><Check aria-hidden className="h-5 w-5" strokeWidth={3} /></span>}
                 </span>
-                <span className="relative pr-8 sm:pr-0">
-                  <span className="block text-2xl leading-tight font-bold tracking-[-0.03em]">{s.title}</span>
-                  <span className="mt-1.5 block text-base sm:text-lg sm:leading-snug">{s.detail}</span>
-                </span>
-                <span className={`absolute top-5 right-5 grid h-8 w-8 place-items-center rounded-full border sm:top-6 sm:right-6 ${on ? "border-ink bg-ink text-white" : "border-white/60"}`}>
-                  {on ? <Check aria-hidden className="h-4 w-4" /> : <Plus aria-hidden className="h-4 w-4" />}
+                <span>
+                  <span className="block text-2xl leading-tight font-extrabold sm:text-[1.7rem]">{s.title}</span>
+                  <span className="mt-1.5 block text-lg leading-snug">{s.detail}</span>
                 </span>
               </button>
             </li>
@@ -52,8 +48,8 @@ export default function Services({ services }: { services: Service[] }) {
         })}
       </ul>
 
-      <div className="mt-12 lg:float-left lg:max-w-[calc(100%-16rem)]">
-        <p aria-live="polite" className="min-h-[3.3em] max-w-[22em] text-[clamp(1.7rem,3.8vw,3.6rem)] leading-[1.1] font-bold tracking-[-0.04em]">
+      <div className="mt-20 lg:float-left lg:max-w-[calc(100%-16rem)]">
+        <p aria-live="polite" className="min-h-[3.3em] max-w-[22em] text-[clamp(1.7rem,3.8vw,3.6rem)] leading-[1.18] font-bold tracking-[-0.02em]">
           “Hi Athul, I need{" "}
           {chosen.length === 0 ? <span className="opacity-75">something built</span> : (
             <AnimatePresence initial={false} mode="popLayout">
@@ -69,7 +65,7 @@ export default function Services({ services }: { services: Service[] }) {
         </p>
       </div>
       {/* On phones the button follows along once something is picked, so it's always in reach */}
-      <button onClick={send} className={`btn btn-ink z-10 mt-8 px-7 py-4 text-lg lg:float-right lg:mt-12 ${chosen.length ? "sticky bottom-6 lg:static" : ""}`}>
+      <button onClick={send} className={`btn btn-ink z-10 mt-8 px-7 py-4 text-lg lg:float-right lg:mt-20 ${chosen.length ? "sticky bottom-6 lg:static" : ""}`}>
         Send this request{chosen.length > 0 && ` (${chosen.length})`}
       </button>
       <div className="clear-both" />

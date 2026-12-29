@@ -5,7 +5,7 @@ import { experiences } from "@/models/experience.model";
 import { certifications, education, profile } from "@/models/profile.model";
 import { otherRepos, projects } from "@/models/project.model";
 import { services } from "@/models/service.model";
-import { mainTools, skillGroups, tech } from "@/models/skill.model";
+import { mainTools, portfolioStack, skillGroups, tech } from "@/models/skill.model";
 import type { Project, RepoStats, Tech, TechId } from "@/models/types";
 import { getRepoStats } from "@/services/github.service";
 
@@ -28,12 +28,16 @@ export interface ProjectViewModel extends Omit<Project, "stack"> {
 
 export type PortfolioViewModel = Awaited<ReturnType<typeof getPortfolio>>;
 
-/** Where each skill shows up in the jobs and projects on this site. */
+export interface SkillUsage { jobs: string[]; projects: { id: string; title: string }[]; certificates: string[]; portfolio: boolean }
+
+/** Where each skill shows up: jobs, projects, certificates, or this site itself. */
 function getSkillUsage() {
-  const usage: Partial<Record<TechId, { jobs: string[]; projects: { id: string; title: string }[] }>> = {};
-  const entry = (id: TechId) => (usage[id] ??= { jobs: [], projects: [] });
+  const usage: Partial<Record<TechId, SkillUsage>> = {};
+  const entry = (id: TechId) => (usage[id] ??= { jobs: [], projects: [], certificates: [], portfolio: false });
   experiences.forEach((e) => e.stack.forEach((id) => entry(id).jobs.push(e.company.name)));
   projects.forEach((p) => p.stack.forEach((id) => entry(id).projects.push({ id: p.id, title: p.title })));
+  certifications.filter((c) => c.name.includes("Azure")).forEach((c) => entry("azure").certificates.push(`${c.name} (${c.code})`));
+  portfolioStack.forEach((id) => { entry(id).portfolio = true; });
   return usage;
 }
 

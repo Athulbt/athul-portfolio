@@ -5,10 +5,15 @@ import { useEffect, useState } from "react";
 import { openBuildInfo } from "../components/BuildInfo";
 import { openTerminal } from "../components/Terminal";
 
-const pad = (n: number) => String(n).padStart(2, "0");
+// The bar wears the colour of whatever land is passing under it.
+const BARS: Record<string, string> = {
+  home: "bg-ksrtc-red text-white", about: "bg-kerala-forest text-white", projects: "bg-kerala-navy text-white", services: "bg-kerala-yellow text-ink",
+  experience: "bg-ksrtc-cream text-ink", airport: "bg-kerala-forest text-white", flight: "bg-kerala-blue text-white", arrival: "bg-canada-snow text-ink", canada: "bg-canada-snow text-ink", skills: "bg-kerala-blue text-white", education: "bg-kerala-sky text-ink", contact: "bg-kerala-night text-white",
+};
 
 export default function Nav({ projectCount, serviceCount }: { projectCount: number; serviceCount: number }) {
   const [active, setActive] = useState("home");
+  const [under, setUnder] = useState("home");
   const [open, setOpen] = useState(false);
 
   const links = [
@@ -27,7 +32,13 @@ export default function Nav({ projectCount, serviceCount }: { projectCount: numb
       { rootMargin: "-45% 0px -50% 0px" },
     );
     document.querySelectorAll("section[id]").forEach((s) => io.observe(s));
-    return () => io.disconnect();
+    // A second line, right under the bar, decides which land the bar takes its colour from.
+    const top = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setUnder(e.target.id)),
+      { rootMargin: "-6% 0px -93% 0px" },
+    );
+    document.querySelectorAll("section[id]").forEach((s) => top.observe(s));
+    return () => { io.disconnect(); top.disconnect(); };
   }, []);
 
   useEffect(() => {
@@ -41,27 +52,24 @@ export default function Nav({ projectCount, serviceCount }: { projectCount: numb
     };
   }, [open]);
 
-  const onHero = active === "home";
+  const bar = BARS[under] ?? "";
 
   return (
     <>
       <header
-        className={`z-50 flex h-[4.5rem] items-center justify-between px-[var(--gutter)] text-white ${
-          // On the hero the bar belongs to the orange panel; after it, it sticks to the window.
-          onHero ? "absolute inset-x-0 top-0 md:inset-x-[3.5%] md:top-[calc(var(--hero-h)*0.055)]" : "bar-in fixed inset-x-0 top-0 bg-ink"
-        }`}
+        className={`fixed inset-x-0 top-0 z-50 flex h-[4.5rem] items-center justify-between px-[var(--gutter)] transition-colors duration-500 ${bar}`}
       >
-        <a href="#home" className="text-xl font-bold tracking-tight">ATHUL<sup className="ml-0.5 text-[0.6em] font-semibold">®</sup></a>
+        <a href="#home" className="pt-1 text-2xl font-black">ATHUL</a>
         <nav aria-label="Main" className="hidden items-center gap-[clamp(1.5rem,5.5vw,6rem)] md:flex">
           {links.map((l) => (
-            <a key={l.id} href={`#${l.id}`} aria-current={active === l.id} className="group text-sm font-medium">
+            <a key={l.id} href={`#${l.id}`} aria-current={active === l.id} className="group pt-1 text-lg font-semibold">
               <span className="link decoration-transparent" aria-current={active === l.id}>{l.label}</span>
-              {l.count !== undefined && <span className="ml-1.5 text-[11px] text-white/85">({pad(l.count)})</span>}
+              {l.count !== undefined && <span className="ml-1.5 text-[0.8em]">{l.count}</span>}
             </a>
           ))}
         </nav>
         <button onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} className="group -mr-2 grid h-11 w-[3.625rem] cursor-pointer place-items-center">
-          <span className="grid w-[42px] justify-items-end gap-[9px]"><i className="h-0.5 w-full bg-white" /><i className="h-0.5 w-full bg-white transition-[width] duration-300 group-hover:w-2/3" /></span>
+          <span className="grid w-[42px] justify-items-end gap-[9px]"><i className="h-[3px] w-full bg-current" /><i className="h-[3px] w-full bg-current transition-[width] duration-300 group-hover:w-2/3" /></span>
         </button>
       </header>
 
@@ -71,24 +79,24 @@ export default function Nav({ projectCount, serviceCount }: { projectCount: numb
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="tone-ink fixed inset-0 z-[70] flex flex-col overflow-y-auto px-[var(--gutter)] pb-8"
+            className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-kerala-green-dark px-[var(--gutter)] pb-8 text-white [--line:rgb(255_255_255/0.5)]"
             initial={{ y: "-100%" }}
             animate={{ y: 0 }}
             exit={{ y: "-100%" }}
             transition={{ duration: 0.5, ease: [0.7, 0, 0.2, 1] }}
           >
             <div className="flex h-[4.5rem] shrink-0 items-center justify-between">
-              <span className="text-2xl font-bold tracking-tight">Menu</span>
+              <span className="pt-1 text-2xl font-bold">Menu</span>
               <button onClick={() => setOpen(false)} aria-label="Close menu" className="-mr-2 relative h-11 w-[3.625rem] cursor-pointer">
                 {/* The two bars fold into a cross */}
                 {[1, -1].map((d) => (
-                  <motion.i key={d} className="absolute top-1/2 left-2 h-0.5 w-[42px] bg-white" initial={{ y: d * -5.5, rotate: 0 }} animate={{ y: 0, rotate: d * 45 }} transition={{ duration: 0.4, delay: 0.3 }} />
+                  <motion.i key={d} className="absolute top-1/2 left-2 h-[3px] w-[42px] bg-white" initial={{ y: d * -5.5, rotate: 0 }} animate={{ y: 0, rotate: d * 45 }} transition={{ duration: 0.4, delay: 0.3 }} />
                 ))}
               </button>
             </div>
             <nav aria-label="All sections" className="my-auto grid py-6">
               {menu.map((l) => (
-                <a key={l.id} href={`#${l.id}`} onClick={() => setOpen(false)} className="display py-1.5 text-[clamp(2.4rem,min(9vw,8svh),5rem)] transition-colors hover:text-brand">
+                <a key={l.id} href={`#${l.id}`} onClick={() => setOpen(false)} className="display py-1.5 text-[clamp(2.4rem,min(9vw,8svh),5rem)] transition-colors hover:text-kerala-yellow">
                   {l.label}
                 </a>
               ))}

@@ -3,11 +3,13 @@ import BuildInfo from "@/views/components/BuildInfo";
 import ChatWidget from "@/views/components/ChatWidget";
 import ContactModal from "@/views/components/ContactModal";
 import MotionProvider from "@/views/components/MotionProvider";
+import Road from "@/views/components/Road";
 import Terminal from "@/views/components/Terminal";
 import About from "@/views/sections/About";
 import Contact from "@/views/sections/Contact";
 import Education from "@/views/sections/Education";
-import Experience from "@/views/sections/Experience";
+import Experience, { Canada } from "@/views/sections/Experience";
+import Flight from "@/views/sections/Flight";
 import Hero from "@/views/sections/Hero";
 import Nav from "@/views/sections/Nav";
 import Projects from "@/views/sections/Projects";
@@ -21,12 +23,15 @@ export default async function Home() {
   return (
     <MotionProvider>
       <Nav projectCount={vm.projects.length} serviceCount={vm.services.length} />
-      <main>
-        <Hero profile={vm.profile} tools={vm.mainTools} year={vm.year} />
+      <main className="relative isolate overflow-x-clip">
+        <Road />
+        <Hero profile={vm.profile} tools={vm.mainTools} />
         <About profile={vm.profile} repoCount={vm.github.publicRepos} />
         <Projects projects={vm.projects} moreRepos={vm.moreRepos} />
         <Services services={vm.services} />
         <Experience items={vm.experiences} />
+        <Flight />
+        <Canada items={vm.experiences} />
         <Skills groups={vm.skills} usage={vm.skillUsage} />
         <Education education={vm.education} certifications={vm.certifications} />
         <Contact profile={vm.profile} year={vm.year} />

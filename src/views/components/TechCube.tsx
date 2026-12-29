@@ -40,7 +40,7 @@ export default function TechCube({ techs }: { techs: Tech[] }) {
     <div
       role="img"
       aria-label={`Spinning cube of my main tools: ${techs.map((t) => t.name).join(", ")}`}
-      className="grid aspect-[4/3] w-full cursor-grab touch-pan-y place-items-center overflow-hidden bg-ink select-none [--s:2.9rem] active:cursor-grabbing md:aspect-[14/13] md:[--s:clamp(4.6rem,6cqw,6.6rem)]"
+      className="grid aspect-[4/3] w-full cursor-grab touch-pan-y place-items-center select-none [--s:3.7rem] active:cursor-grabbing md:aspect-[14/13] md:[--s:clamp(5.4rem,7.4cqw,8.4rem)]"
       style={{ perspective: 620 }}
       onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); }}
       onPointerMove={move}
@@ -51,7 +51,7 @@ export default function TechCube({ techs }: { techs: Tech[] }) {
         {techs.slice(0, 6).map((t, i) => (
           <span
             key={t.id}
-            className="absolute inset-0 grid place-items-center border border-brand bg-white p-[18%] backface-hidden"
+            className="absolute inset-0 grid place-items-center rounded-[8%] border-2 border-ink bg-white p-[18%] backface-hidden"
             style={{ transform: `${FACES[i]} translateZ(calc(var(--s) / 2))` }}
           >
             <Image src={`/logos/tech/${t.id}.svg`} alt="" width={64} height={64} unoptimized draggable={false} className="h-full w-full object-contain" />

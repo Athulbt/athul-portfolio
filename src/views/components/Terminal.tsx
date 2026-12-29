@@ -17,7 +17,7 @@ function burstConfetti() {
   canvas.height = innerHeight;
   document.body.appendChild(canvas);
   const ctx = canvas.getContext("2d")!;
-  const colors = ["#e55326", "#ffffff", "#ffb08f", "#0d0c0b", "#f4c95d"];
+  const colors = ["#b11f30", "#ebd296", "#faa61a", "#009a4e", "#7fd8b4"];
   const parts = Array.from({ length: 180 }, () => ({
     x: innerWidth / 2, y: innerHeight / 2,
     vx: (Math.random() - 0.5) * 18, vy: Math.random() * -18 - 4,
@@ -63,7 +63,7 @@ export default function Terminal({ vm }: { vm: PortfolioViewModel }) {
             ["skills", "my tech stack"], ["education", "where I studied"], ["contact", "how to reach me"],
             ["goto <section>", "jump to a section"], ["whoami · clear · exit", ""],
           ].map(([c, d]) => (
-            <div key={c}><span className="inline-block w-44 text-[#ff9068]">{c}</span>{d}</div>
+            <div key={c}><span className="inline-block w-44 text-kerala-yellow">{c}</span>{d}</div>
           ))}
           <div className="mt-1 text-white/65">...and maybe a secret or two 🤫</div>
         </div>,
@@ -74,7 +74,7 @@ export default function Terminal({ vm }: { vm: PortfolioViewModel }) {
       print(
         <div>
           {vm.experiences.map((e) => (
-            <div key={e.id}><span className="inline-block w-36 text-[#f4c95d]">{e.start}</span>{e.role} @ {e.company.name}</div>
+            <div key={e.id}><span className="inline-block w-36 text-kerala-sky">{e.start}</span>{e.role} @ {e.company.name}</div>
           ))}
         </div>,
       ),
@@ -82,7 +82,7 @@ export default function Terminal({ vm }: { vm: PortfolioViewModel }) {
       print(
         <div>
           {vm.projects.map((p) => (
-            <div key={p.id}>{p.emoji} <span className="text-[#ff9068]">{p.title}</span> <span className="text-white/65">{p.stack.map((s) => s.name).join(", ")}</span></div>
+            <div key={p.id}>{p.emoji} <span className="text-kerala-yellow">{p.title}</span> <span className="text-white/65">{p.stack.map((s) => s.name).join(", ")}</span></div>
           ))}
         </div>,
       ),
@@ -90,7 +90,7 @@ export default function Terminal({ vm }: { vm: PortfolioViewModel }) {
       print(
         <div>
           {vm.skills.map((g) => (
-            <div key={g.title}><span className="inline-block w-36 text-[#ff9068]">{g.title}</span>{g.items.map((t) => t.name).join(", ")}</div>
+            <div key={g.title}><span className="inline-block w-36 text-kerala-yellow">{g.title}</span>{g.items.map((t) => t.name).join(", ")}</div>
           ))}
         </div>,
       ),
@@ -105,9 +105,9 @@ export default function Terminal({ vm }: { vm: PortfolioViewModel }) {
     contact: () =>
       print(
         <div>
-          <div>email    <button className="text-[#ff9068] underline" onClick={() => { setOpen(false); openContact("hello"); }}>{vm.profile.email}</button></div>
-          <div>linkedin <a className="text-[#ff9068] underline" href={vm.profile.links.linkedin} target="_blank" rel="noopener noreferrer">{vm.profile.links.linkedin}</a></div>
-          <div>github   <a className="text-[#ff9068] underline" href={vm.profile.links.github} target="_blank" rel="noopener noreferrer">{vm.profile.links.github}</a></div>
+          <div>email    <button className="text-kerala-yellow underline" onClick={() => { setOpen(false); openContact("hello"); }}>{vm.profile.email}</button></div>
+          <div>linkedin <a className="text-kerala-yellow underline" href={vm.profile.links.linkedin} target="_blank" rel="noopener noreferrer">{vm.profile.links.linkedin}</a></div>
+          <div>github   <a className="text-kerala-yellow underline" href={vm.profile.links.github} target="_blank" rel="noopener noreferrer">{vm.profile.links.github}</a></div>
         </div>,
       ),
     goto: (arg) => {
@@ -115,11 +115,11 @@ export default function Terminal({ vm }: { vm: PortfolioViewModel }) {
       else print(<span className="text-[#ffb3a7]">usage: goto about|projects|services|experience|skills|education|contact</span>);
     },
     ls: () => print("about  projects  services  experience  skills  education  contact  secret.txt"),
-    cat: (arg) => print(arg === "secret.txt" ? <span className="text-[#f4c95d]">try: sudo hire-athul</span> : <span className="text-[#ffb3a7]">cat: {arg}: No such file</span>),
+    cat: (arg) => print(arg === "secret.txt" ? <span className="text-kerala-sky">try: sudo hire-athul</span> : <span className="text-[#ffb3a7]">cat: {arg}: No such file</span>),
     sudo: (arg) => {
       if (arg === "hire-athul") {
-        print(<span className="text-[#ff9068]">[sudo] verifying candidate... ✓ production experience ✓ full stack ✓ Azure certified</span>);
-        print(<span className="text-[#ff9068]">🎉 Excellent decision! Opening a message to me...</span>);
+        print(<span className="text-kerala-yellow">[sudo] verifying candidate... ✓ production experience ✓ full stack ✓ Azure certified</span>);
+        print(<span className="text-kerala-yellow">🎉 Excellent decision! Opening a message to me...</span>);
         burstConfetti();
         setTimeout(() => { setOpen(false); openContact("hire"); }, 1800);
       } else print(<span className="text-[#ffb3a7]">Nice try. This incident will be reported 😄</span>);
@@ -131,7 +131,7 @@ export default function Terminal({ vm }: { vm: PortfolioViewModel }) {
 
   const run = (raw: string) => {
     const line = raw.trim();
-    print(<span><span className="text-[#ff9068]">athul@portfolio:~$</span> {line}</span>);
+    print(<span><span className="text-kerala-yellow">athul@portfolio:~$</span> {line}</span>);
     if (!line) return;
     history.current.push(line);
     hIdx.current = history.current.length;
@@ -159,8 +159,8 @@ export default function Terminal({ vm }: { vm: PortfolioViewModel }) {
   useEffect(() => {
     if (!open) return;
     if (lines.length === 0) {
-      print(<span>Welcome to <span className="text-[#ff9068]">Athul&apos;s portfolio terminal</span> v3.0</span>);
-      print(<span>Type <span className="text-[#ff9068]">help</span> to see what you can do.</span>);
+      print(<span>Welcome to <span className="text-kerala-yellow">Athul&apos;s portfolio terminal</span> v3.0</span>);
+      print(<span>Type <span className="text-kerala-yellow">help</span> to see what you can do.</span>);
     }
     const t = setTimeout(() => inputRef.current?.focus(), 60);
     return () => clearTimeout(t);
@@ -185,23 +185,23 @@ export default function Terminal({ vm }: { vm: PortfolioViewModel }) {
             <motion.div
               role="dialog"
               aria-label="Interactive terminal"
-              className="flex h-[min(480px,80svh)] w-full max-w-3xl flex-col overflow-hidden rounded-[4px] bg-ink-2 text-white"
+              className="flex h-[min(480px,80svh)] w-full max-w-3xl flex-col overflow-hidden rounded-[14px] bg-ink-2 text-white"
               initial={{ scale: 0.92, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.92, y: 20 }}
               transition={{ type: "spring", stiffness: 260, damping: 22 }}
               onClick={(e) => { e.stopPropagation(); inputRef.current?.focus(); }}
             >
-              <div className="flex items-center justify-between bg-[#cf4419] px-4 py-2 text-white">
+              <div className="flex items-center justify-between bg-kerala-green-dark px-4 py-2 text-white">
                 <span className="font-semibold">Terminal</span>
                 <button aria-label="Close terminal" onClick={() => setOpen(false)} className="px-1 text-lg font-bold hover:opacity-60">✕</button>
               </div>
-              <div ref={bodyRef} className="flex-1 overflow-y-auto p-4 font-mono text-[13px] leading-relaxed text-[#eee7e1]">
+              <div ref={bodyRef} className="flex-1 overflow-y-auto p-4 font-mono text-[13px] leading-relaxed text-[#e8edf0]">
                 {lines.map((l) => (
                   <div key={l.id} className="break-words whitespace-pre-wrap">{l.node}</div>
                 ))}
                 <div className="flex items-center gap-2">
-                  <span className="text-[#ff9068]">athul@portfolio:~$</span>
+                  <span className="text-kerala-yellow">athul@portfolio:~$</span>
                   <input
                     ref={inputRef}
                     value={input}
@@ -212,7 +212,7 @@ export default function Terminal({ vm }: { vm: PortfolioViewModel }) {
                       else if (e.key === "ArrowDown") { hIdx.current = Math.min(hIdx.current + 1, history.current.length); setInput(history.current[hIdx.current] ?? ""); }
                       else if (e.key === "Tab") { e.preventDefault(); const m = Object.keys(commands).find((c) => c.startsWith(input)); if (m) setInput(m); }
                     }}
-                    className="flex-1 min-w-0 bg-transparent text-white caret-[#ff9068] outline-none"
+                    className="flex-1 min-w-0 bg-transparent text-white caret-kerala-yellow outline-none"
                     aria-label="Terminal input"
                     autoComplete="off"
                     spellCheck={false}

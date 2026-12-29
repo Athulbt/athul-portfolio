@@ -1,23 +1,50 @@
 @import "tailwindcss";
 
-/* Editorial poster look: burnt-to-bright orange, near-black burgundy, white, and one heavy grotesk. */
+/* One road trip: every section is a different stretch of land, and they all share a road. */
 @theme inline {
-  --color-brand: #e55326;
-  --color-ink: #160403;
-  --color-ink-2: #260b07;
-  --color-paper: #fdfbfa;
-  --font-sans: var(--font-grotesk);
+  --color-brand: #ed1d24;
+  --color-ink: #14171c;
+  --color-ink-2: #1f242b;
+  --color-paper: #ffffff;
+  --font-sans: var(--font-signs);
   --font-mono: var(--font-code);
 }
 
+@theme static {
+  /* The paint on Kerala KSRTC's red-and-cream buses, measured from photographs. */
+  --color-ksrtc-red: #b11f30;
+  --color-ksrtc-red-dark: #6e1320;
+  --color-ksrtc-cream: #ebd296;
+  /* The six colours of the Kerala Tourism logo. */
+  --color-kerala-green: #009a4e;
+  --color-kerala-yellow: #faa61a;
+  --color-kerala-red: #ed1d24;
+  --color-kerala-sky: #8ed8f8;
+  --color-kerala-cyan: #0cb7e1;
+  --color-kerala-blue: #005baa;
+  /* Darker shades of that green and blue, where white text has to stay readable. */
+  --color-kerala-green-dark: #007a3e;
+  --color-kerala-forest: #00502a;
+  --color-kerala-navy: #003463;
+  --color-kerala-night: #001c38;
+  /* Canada, after the flight. */
+  --color-canada-red: #d80621;
+  --color-canada-snow: #f4f8fa;
+  --color-canada-ice: #cfe3ee;
+}
+
 :root {
-  --gutter: clamp(1rem, 3vw, 3.5rem);
+  --gutter: clamp(1rem, 3.4vw, 4rem);
   --hero-h: clamp(42rem, 100svh, 78rem);
+  --hill-h: max(6rem, 11.12vw);
+  /* Room kept free beside the content for the road, and the bus's width. */
+  --lane: clamp(3.1rem, 10vw, 11rem);
+  --bus: clamp(1.9rem, 4vw, 3.7rem);
+  --plane: clamp(6.5rem, 15vw, 14rem);
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem;
 }
 
 body {
@@ -27,42 +54,36 @@ body {
 }
 
 ::selection {
-  background: var(--color-ink);
-  color: #fff;
+  background: var(--color-kerala-yellow);
+  color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 2px solid currentColor;
+  outline: 3px solid currentColor;
   outline-offset: 3px;
 }
 
 @layer components {
-  /* Section surfaces. --line is the hairline colour the grid is drawn with. */
-  .tone-orange {
-    --line: rgb(255 255 255 / 0.22);
-    --soft: rgb(255 255 255 / 0.86);
-    color: #fff;
-    background: linear-gradient(112deg, #ad3d0e 0%, #c94414 45%, #dc4820 100%);
-  }
-  .tone-paper {
-    --line: rgb(22 4 3 / 0.14);
-    --soft: rgb(22 4 3 / 0.68);
-    color: var(--color-ink);
-    background: var(--color-paper);
-  }
-  .tone-ink {
-    --line: rgb(255 255 255 / 0.16);
-    --soft: rgb(255 255 255 / 0.68);
-    color: #fff;
-    background: var(--color-ink);
-  }
+  /* The land. --ground fills the section and the hill in front of it, --hill is the range behind. */
+  .land-dark { --line: rgb(255 255 255 / 0.24); --soft: rgb(255 255 255 / 0.84); color: #fff; }
+  .land-light { --line: rgb(20 23 28 / 0.2); --soft: rgb(20 23 28 / 0.78); color: var(--color-ink); }
+  .tone-forest { --ground: var(--color-kerala-forest); --hill: var(--color-kerala-cyan); background: var(--ground); }
+  .tone-dusk { --ground: var(--color-kerala-navy); --hill: var(--color-kerala-green); background: var(--ground); }
+  .tone-marigold { --ground: var(--color-kerala-yellow); --hill: #c67900; background: var(--ground); }
+  .tone-kasavu { --ground: var(--color-ksrtc-cream); --hill: var(--color-kerala-green); background: var(--ground); }
+  .tone-frost { --ground: var(--color-canada-snow); --hill: #a9c6d8; background: var(--ground); }
+  .tone-lake { --ground: var(--color-kerala-blue); --hill: #2f6f57; background: var(--ground); }
+  .tone-sky { --ground: var(--color-kerala-sky); --hill: #b5541c; background: var(--ground); }
+  .tone-night { --ground: var(--color-kerala-night); --hill: #fff; background: var(--ground); }
+  .tone-paper { --line: rgb(20 23 28 / 0.18); --soft: rgb(20 23 28 / 0.75); color: var(--color-ink); background: #fff; }
+
   .soft { color: var(--soft); }
   .rule { border-color: var(--line); }
 
   .display {
     font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 0.9;
+    letter-spacing: -0.02em;
+    line-height: 1;
     text-wrap: balance;
   }
 
@@ -82,39 +103,51 @@ body {
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    padding: 0.8rem 1.2rem;
-    border-radius: 4px;
-    font-weight: 600;
+    padding: 0.95rem 1.3rem 0.7rem;
+    border-radius: 8px;
+    font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
     transition: background 0.2s, color 0.2s, border-color 0.2s;
   }
   .btn-ink { background: var(--color-ink); color: #fff; }
-  .btn-ink:hover { background: #4a1a10; }
+  .btn-ink:hover { background: #343b45; }
   .btn-white { background: #fff; color: var(--color-ink); }
-  .btn-white:hover { background: #f0e4dd; }
+  .btn-white:hover { background: var(--color-kerala-yellow); }
   .btn-line { border: 1px solid var(--line); color: inherit; }
   .btn-line:hover { border-color: currentColor; }
 }
 
-/* Idle drift of the project card; hovering lifts it. */
-.float { animation: float 6s ease-in-out infinite; }
-.float:hover { animation-play-state: paused; }
-@keyframes float { 50% { transform: translateY(-7px); } }
 /* A build moving through the CI/CD pipeline. */
 .pipeline { animation: pipeline 3.2s ease-in-out infinite; }
 @keyframes pipeline { from { left: 1rem; } to { left: calc(100% - 1.75rem); } }
+/* Life in the scenes: torches flicker, snake boats surge with each stroke, a canoe floats. */
+.flame { transform-origin: 0 -46px; animation: flame 0.9s ease-in-out infinite alternate; }
+@keyframes flame { from { transform: scale(0.9, 0.86) skewX(-5deg); } to { transform: scale(1.06, 1.12) skewX(5deg); } }
+.glide { animation: glide 7s ease-in-out infinite alternate; }
+@keyframes glide { from { transform: translateX(-34px); } to { transform: translateX(34px); } }
+.oar { transform-origin: 8px -20px; animation: oar 0.85s ease-in-out infinite alternate; }
+@keyframes oar { from { transform: rotate(-24deg); } to { transform: rotate(26deg); } }
+.bob { animation: bob 3s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateX(-10px) rotate(-1.5deg); } to { transform: translateX(10px) rotate(1.5deg); } }
+/* Roadblocks: brake lights while a vehicle waits, a snoring cow, hot tea, a warning lamp. */
+.brakes { opacity: 0; transition: opacity 0.15s; }
+[data-stopped] .brakes { opacity: 1; }
+.zzz { animation: steam 2.2s ease-in-out infinite; }
+.steam { animation: steam 1.8s ease-in-out infinite; }
+@keyframes steam { from { transform: translateY(5px); opacity: 0; } 50% { opacity: 1; } to { transform: translateY(-7px); opacity: 0; } }
+.flame-slow { animation: lamp 0.8s steps(2, jump-none) infinite alternate; }
+@keyframes lamp { from { opacity: 0.25; } to { opacity: 1; } }
+.snowfall { animation: snowfall linear infinite; }
+@keyframes snowfall { from { transform: translate(0, -2rem); } to { transform: translate(3rem, 60rem); } }
 /* Punched notches where the ticket tears. */
 @media (min-width: 40rem) {
   .ticket-main { mask: radial-gradient(circle 14px at 100% 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 14px at 100% 100%, transparent 98%, #000) bottom / 100% 51% no-repeat; }
   .ticket-stub { mask: radial-gradient(circle 14px at 0 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 14px at 0 100%, transparent 98%, #000) bottom / 100% 51% no-repeat; }
 }
-/* The nav bar drops in once the hero is behind you. */
-.bar-in { animation: bar-in 0.35s ease-out; }
-@keyframes bar-in { from { transform: translateY(-100%); } }
 
 /* ---------- Rendered README in the "How I built this" view ---------- */
-.readme { line-height: 1.65; color: rgb(22 4 3 / 0.78); }
+.readme { line-height: 1.65; color: rgb(20 23 28 / 0.78); }
 .readme h1, .readme h2, .readme h3, .readme strong, .readme th { color: var(--color-ink); }
 .readme h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 0.9rem; }
 .readme h2 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; margin: 2.2rem 0 0.8rem; }
@@ -123,13 +156,13 @@ body {
 .readme ul { list-style: disc; padding-left: 1.3rem; }
 .readme ol { list-style: decimal; padding-left: 1.3rem; }
 .readme li { margin-bottom: 0.3rem; }
-.readme a { text-decoration: underline; text-underline-offset: 0.2em; color: #b73a12; }
-.readme blockquote { padding: 0.8rem 1rem; background: rgb(22 4 3 / 0.05); border-radius: 4px; }
-.readme code { font-family: var(--font-mono); font-size: 0.85em; background: rgb(22 4 3 / 0.07); padding: 1px 5px; border-radius: 3px; }
-.readme pre { background: var(--color-ink); color: #eee7e1; padding: 1rem; border-radius: 4px; overflow-x: auto; }
+.readme a { text-decoration: underline; text-underline-offset: 0.2em; color: var(--color-kerala-blue); }
+.readme blockquote { padding: 0.8rem 1rem; background: rgb(20 23 28 / 0.05); border-radius: 4px; }
+.readme code { font-family: var(--font-mono); font-size: 0.85em; background: rgb(20 23 28 / 0.07); padding: 1px 5px; border-radius: 3px; }
+.readme pre { background: var(--color-ink); color: #e8edf0; padding: 1rem; border-radius: 4px; overflow-x: auto; }
 .readme pre code { background: none; padding: 0; }
 .readme table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.95rem; }
-.readme th, .readme td { border-bottom: 1px solid rgb(22 4 3 / 0.14); padding: 0.5rem 0.9rem 0.5rem 0; text-align: left; vertical-align: top; }
+.readme th, .readme td { border-bottom: 1px solid rgb(20 23 28 / 0.14); padding: 0.5rem 0.9rem 0.5rem 0; text-align: left; vertical-align: top; }
 .readme hr { display: none; }
 
 @media (prefers-reduced-motion: reduce) {

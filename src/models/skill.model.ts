@@ -18,12 +18,16 @@ export const tech = (id: TechId): Tech => ({ id, name: names[id] });
 // The six faces of the cube on the first page.
 export const mainTools: TechId[] = ["react", "nodejs", "typescript", "rails", "docker", "python"];
 
+// What this site itself is built with.
+export const portfolioStack: TechId[] = ["typescript", "nextjs", "react", "nodejs", "tailwindcss", "css3", "git", "github"];
+
+// Only skills with a job, project or certificate behind them. The Skills section shows which.
 export const skillGroups: SkillGroup[] = [
-  { title: "Languages", items: ["javascript", "typescript", "python", "ruby", "java", "csharp", "c"] },
+  { title: "Languages", items: ["javascript", "typescript", "python", "ruby", "csharp"] },
   { title: "Frontend", items: ["react", "nextjs", "tailwindcss", "stimulusjs", "bootstrap", "vitejs", "html5", "css3"] },
-  { title: "Backend", items: ["nodejs", "express", "rails", "dotnetcore", "django", "jwt"] },
-  { title: "Databases", items: ["mongodb", "postgresql", "mysql"] },
-  { title: "Cloud & DevOps", items: ["azure", "amazonwebservices", "docker", "githubactions", "git", "github"] },
+  { title: "Backend", items: ["nodejs", "express", "rails", "dotnetcore", "jwt"] },
+  { title: "Databases", items: ["mongodb", "mysql"] },
+  { title: "Cloud & DevOps", items: ["azure", "docker", "githubactions", "git", "github"] },
   { title: "AI & ML", items: ["tensorflow", "keras", "opencv", "pandas", "numpy", "matplotlib"] },
-  { title: "Tools", items: ["vscode", "intellij", "postman", "jira", "jest", "junit", "maven", "claude", "githubcopilot"] },
+  { title: "Tools", items: ["jest", "claude"] },
 ];

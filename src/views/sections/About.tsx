@@ -9,7 +9,7 @@ import LiveAvatar from "../components/LiveAvatar";
 import { FramedCard, Reveal, Section } from "../components/ui";
 
 function Word({ children, progress, range }: { children: string; progress: MotionValue<number>; range: [number, number] }) {
-  const opacity = useTransform(progress, range, [0.16, 1]);
+  const opacity = useTransform(progress, range, [0.28, 1]);
   return <motion.span style={{ opacity }}>{children} </motion.span>;
 }
 
@@ -20,7 +20,7 @@ function Statement({ text }: { text: string }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.55"] });
   const words = text.split(" ");
   return (
-    <p ref={ref} className="text-[clamp(2rem,5.3vw,5.4rem)] leading-[1.05] font-bold tracking-[-0.045em]">
+    <p ref={ref} className="text-[clamp(1.9rem,4.7vw,4.9rem)] leading-[1.12] font-bold tracking-[-0.02em]">
       {reduce ? text : words.map((w, i) => (
         <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>{w}</Word>
       ))}
@@ -67,12 +67,12 @@ export default function About({ profile, repoCount }: { profile: Profile; repoCo
   ];
 
   return (
-    <Section id="about" tone="paper" title="About" lines={false}>
+    <Section id="about" tone="forest" dark land="beach" lane="right" sign="station" block="tree" title="About">
       <Statement text={lead} />
       <div className="mt-16 grid gap-12 sm:mt-24 lg:grid-cols-3 lg:gap-0">
         <Reveal className="max-w-sm px-2 lg:pr-10"><FlipPhoto profile={profile} /></Reveal>
         <div className="flex flex-col justify-between lg:col-span-2 lg:pl-8">
-          <Reveal className="grid gap-6 text-xl leading-relaxed sm:grid-cols-2 sm:gap-10">
+          <Reveal className="grid gap-6 text-xl leading-normal sm:grid-cols-2 sm:gap-10">
             {rest.map((p) => <p key={p} className="soft">{p}</p>)}
           </Reveal>
           <dl className="mt-12">
@@ -80,7 +80,7 @@ export default function About({ profile, repoCount }: { profile: Profile; repoCo
               <Reveal key={f.k} delay={i * 0.07}>
                 <div className="rule group flex flex-wrap items-baseline justify-between gap-x-6 border-t py-3.5 transition-[padding] duration-300 hover:pl-4">
                   <dt className="soft">{f.k}</dt>
-                  <dd className="text-2xl font-bold tracking-[-0.03em] transition-colors group-hover:text-[#cf4419]">{f.v}</dd>
+                  <dd className="text-2xl font-bold transition-colors group-hover:text-kerala-yellow">{f.v}</dd>
                 </div>
               </Reveal>
             ))}

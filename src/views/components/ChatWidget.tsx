@@ -95,13 +95,13 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
     <motion.div
       role="dialog"
       aria-label="Chat with Athul"
-      className="tone-paper fixed right-3 bottom-3 z-[65] flex h-[min(36rem,calc(100svh-6rem))] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[4px] shadow-[0_24px_70px_-12px_rgb(0_0_0/0.55)] sm:right-6 sm:bottom-6"
+      className="tone-paper fixed right-3 bottom-3 z-[65] flex h-[min(36rem,calc(100svh-6rem))] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[14px] shadow-[0_24px_70px_-12px_rgb(0_0_0/0.55)] sm:right-6 sm:bottom-6"
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 30 }}
       transition={{ duration: 0.3, ease: [0.2, 0.7, 0.2, 1] }}
     >
-      <div className="flex items-stretch gap-3 bg-[#cf4419] p-2.5 text-white">
+      <div className="flex items-stretch gap-3 bg-kerala-green-dark p-2.5 text-white">
         <LiveAvatar className="h-20 w-20 rounded-[2px]" />
         <div className="flex flex-1 flex-col justify-between py-0.5">
           <span className="text-white">Let’s chat</span>
@@ -118,7 +118,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
             animate={{ opacity: 1, y: 0 }}
             className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}
           >
-            <p className={`max-w-[88%] rounded-[4px] px-3.5 py-2.5 leading-snug break-words whitespace-pre-wrap ${m.role === "user" ? "bg-[#cf4419] text-white" : "bg-white"}`}>
+            <p className={`max-w-[88%] rounded-[10px] px-3.5 pt-3 pb-2 leading-snug break-words whitespace-pre-wrap ${m.role === "user" ? "bg-kerala-green-dark text-white" : "bg-[#e9f1f3]"}`}>
               {m.text}
             </p>
             {m.actions?.map((a) => (
@@ -127,7 +127,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
           </motion.div>
         ))}
         {busy && (
-          <div role="status" aria-label="Athul is typing" className="flex w-fit gap-1.5 rounded-[4px] bg-white px-4 py-4">
+          <div role="status" aria-label="Athul is typing" className="flex w-fit gap-1.5 rounded-[10px] bg-[#e9f1f3] px-4 py-4">
             {[0, 1, 2].map((d) => (
               <motion.span key={d} className="h-1.5 w-1.5 rounded-full bg-ink" animate={{ opacity: [0.2, 1, 0.2] }} transition={{ duration: 0.8, repeat: Infinity, delay: d * 0.15 }} />
             ))}
@@ -190,12 +190,12 @@ export default function ChatWidget() {
             key="launcher"
             onClick={() => setOpen(true)}
             aria-label="Chat with Athul"
-            className="fixed right-3 bottom-3 z-[60] cursor-pointer rounded-[4px] border-2 border-white bg-ink sm:right-6 sm:bottom-6"
+            className="fixed right-3 bottom-3 z-[60] cursor-pointer overflow-hidden rounded-full border-[3px] border-white bg-ink sm:right-6 sm:bottom-6"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 30 }}
           >
-            <LiveAvatar className="h-14 w-14 rounded-[2px] sm:h-[4.5rem] sm:w-[4.5rem]" />
+            <LiveAvatar className="h-14 w-14 rounded-full sm:h-[4.5rem] sm:w-[4.5rem]" />
           </motion.button>
         )
       )}
